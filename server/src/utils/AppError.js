@@ -4,8 +4,6 @@ class AppError extends Error {
 
     this.name = 'AppError'
     this.statusCode = statusCode
-
-    Error.captureStackTrace(this, this.constructor)
   }
 }
 
