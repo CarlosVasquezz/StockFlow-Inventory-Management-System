@@ -21,10 +21,12 @@ import ProtectedRoute from './ProtectedRoute'
 import PublicRoute from './PublicRoute'
 import RoleRoute from './RoleRoute'
 import { navigationItems } from '../config/navigation'
+import SuppliersPage from '../pages/suppliers/SuppliersPage'
 
 const modulePages = {
   '/categories': CategoriesPage,
-  '/products': ProductsPage
+  '/products': ProductsPage,
+  '/suppliers': SuppliersPage
 }
 
 const AppRoutes = () => {
