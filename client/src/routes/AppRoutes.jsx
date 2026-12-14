@@ -22,11 +22,13 @@ import PublicRoute from './PublicRoute'
 import RoleRoute from './RoleRoute'
 import { navigationItems } from '../config/navigation'
 import SuppliersPage from '../pages/suppliers/SuppliersPage'
+import WarehousesPage from '../pages/warehouses/WarehousesPage'
 
 const modulePages = {
   '/categories': CategoriesPage,
   '/products': ProductsPage,
-  '/suppliers': SuppliersPage
+  '/suppliers': SuppliersPage,
+  '/warehouses': WarehousesPage
 }
 
 const AppRoutes = () => {
