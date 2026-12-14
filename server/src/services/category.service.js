@@ -204,3 +204,7 @@ export const changeCategoryStatus = async (
 
   return normalizeCategory(category)
 }
+
+export const getCategoryOptions = async () => {
+  return categoryModel.findOptions()
+}

@@ -97,3 +97,16 @@ export const changeCategoryStatus = async (req, res) => {
     return handleError(res, error)
   }
 }
+
+export const getCategoryOptions = async (req, res) => {
+  try {
+    const data = await categoryService.getCategoryOptions()
+
+    return res.status(200).json({
+      success: true,
+      data
+    })
+  } catch (error) {
+    return handleError(res, error)
+  }
+}

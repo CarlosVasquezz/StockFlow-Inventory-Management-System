@@ -152,3 +152,19 @@ export const getSummary = async () => {
     inactive: Number(rows[0].inactive)
   }
 }
+
+export const findOptions = async () => {
+  const [rows] = await pool.execute(`
+    SELECT
+      id,
+      name,
+      is_active AS isActive
+    FROM categories
+    ORDER BY name ASC
+  `)
+
+  return rows.map((category) => ({
+    ...category,
+    isActive: Boolean(category.isActive)
+  }))
+}

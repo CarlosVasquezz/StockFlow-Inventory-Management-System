@@ -16,6 +16,11 @@ router.get(
 )
 
 router.get(
+  '/options',
+  categoryController.getCategoryOptions
+)
+
+router.get(
   '/:id',
   categoryController.getCategoryById
 )
@@ -34,5 +39,7 @@ router.patch(
   '/:id/status',
   categoryController.changeCategoryStatus
 )
+
+
 
 export default router

@@ -9,6 +9,7 @@ import {
 import LoginPage from '../pages/auth/LoginPage'
 import DashboardPage from '../pages/dashboard/DashboardPage'
 import CategoriesPage from '../pages/categories/CategoriesPage'
+import ProductsPage from '../pages/products/ProductsPage'
 
 import ModulePage from '../pages/common/ModulePage'
 import ForbiddenPage from '../pages/common/ForbiddenPage'
@@ -19,11 +20,11 @@ import DashboardLayout from '../layouts/DashboardLayout'
 import ProtectedRoute from './ProtectedRoute'
 import PublicRoute from './PublicRoute'
 import RoleRoute from './RoleRoute'
-
 import { navigationItems } from '../config/navigation'
 
 const modulePages = {
-  '/categories': CategoriesPage
+  '/categories': CategoriesPage,
+  '/products': ProductsPage
 }
 
 const AppRoutes = () => {
