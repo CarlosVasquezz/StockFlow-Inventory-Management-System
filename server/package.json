@@ -4,10 +4,10 @@
   "description": "",
   "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon --exec node ./src/server.js",
     "start": "node ./src/server.js",
-    "create:admin": "node ./src/scripts/createAdmin.js"
+    "create:admin": "node ./src/scripts/createAdmin.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",

@@ -1,13 +1,11 @@
 import {
-  createContext,
   useState,
   useEffect
 } from 'react'
 
 import * as authService from '../services/auth.service'
 import { setAccessToken } from '../services/api'
-
-export const AuthContext = createContext(null)
+import { AuthContext } from './auth-context'
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)

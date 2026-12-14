@@ -8,6 +8,8 @@ import supplierRoutes from "./routes/supplier.routes.js";
 import warehouseRoutes from "./routes/warehouse.routes.js";
 
 import { notFound, errorHandler } from "./middleware/error.middleware.js";
+import movementRoutes from './routes/movement.routes.js'
+import inventoryRoutes from './routes/inventory.routes.js'
 
 const app = express();
 
@@ -47,29 +49,12 @@ app.get("/api/health", async (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
-
-app.use("/api/auth", authRoutes);
-app.use("/api/categories", categoryRoutes);
-app.use("/api/products", productRoutes);
 app.use("/api/suppliers", supplierRoutes);
-
-app.use("/api/auth", authRoutes);
-
-app.use("/api/categories", categoryRoutes);
-
-app.use("/api/products", productRoutes);
-
-app.use("/api/suppliers", supplierRoutes);
-
 app.use("/api/warehouses", warehouseRoutes);
+app.use('/api/inventory', inventoryRoutes)
+app.use('/api/movements', movementRoutes)
 
-// Global error handlers
-
-app.use(notFound);
-
-app.use(errorHandler);
-
-// Error middlewares
+// Error handlers must follow all API routes.
 app.use(notFound);
 app.use(errorHandler);
 

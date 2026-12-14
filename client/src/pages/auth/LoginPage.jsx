@@ -16,6 +16,8 @@ import {
 
 import { useAuth } from '../../hooks/useAuth'
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 const LoginPage = () => {
   const { login } = useAuth()
   const navigate = useNavigate()
@@ -119,7 +121,7 @@ const LoginPage = () => {
         </div>
 
         <p className="text-sm text-slate-500">
-          © {new Date().getFullYear()} StockFlow.
+          © {CURRENT_YEAR} StockFlow.
         </p>
 
       </section>
