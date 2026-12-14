@@ -5,7 +5,7 @@ import pool from './config/database.js'
 import authRoutes from './routes/auth.routes.js'
 import categoryRoutes from './routes/category.routes.js'
 import productRoutes from './routes/product.routes.js'
-
+import supplierRoutes from './routes/supplier.routes.js'
 
 import {
   notFound,
@@ -49,6 +49,11 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', authRoutes)
 app.use('/api/categories', categoryRoutes)
 app.use('/api/products', productRoutes)
+
+app.use('/api/auth', authRoutes)
+app.use('/api/categories', categoryRoutes)
+app.use('/api/products', productRoutes)
+app.use('/api/suppliers', supplierRoutes)
 
 // Error middlewares
 app.use(notFound)
