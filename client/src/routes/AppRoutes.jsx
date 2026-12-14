@@ -1,4 +1,5 @@
 
+import { createElement } from 'react'
 import {
   Routes,
   Route,
@@ -7,6 +8,7 @@ import {
 
 import LoginPage from '../pages/auth/LoginPage'
 import DashboardPage from '../pages/dashboard/DashboardPage'
+import CategoriesPage from '../pages/categories/CategoriesPage'
 
 import ModulePage from '../pages/common/ModulePage'
 import ForbiddenPage from '../pages/common/ForbiddenPage'
@@ -19,6 +21,10 @@ import PublicRoute from './PublicRoute'
 import RoleRoute from './RoleRoute'
 
 import { navigationItems } from '../config/navigation'
+
+const modulePages = {
+  '/categories': CategoriesPage
+}
 
 const AppRoutes = () => {
   return (
@@ -66,7 +72,9 @@ const AppRoutes = () => {
                 <Route
                   path={item.path}
                   element={
-                    <ModulePage title={item.name} />
+                    modulePages[item.path]
+                      ? createElement(modulePages[item.path])
+                      : <ModulePage title={item.name} />
                   }
                 />
 
