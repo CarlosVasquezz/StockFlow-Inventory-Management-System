@@ -1,143 +1,193 @@
+import { RefreshCw, CircleAlert, Clock } from "lucide-react";
 
-import {
-  Package,
-  DollarSign,
-  TriangleAlert,
-  Warehouse,
-  ArrowLeftRight
-} from 'lucide-react'
+import { useAuth } from "../../hooks/useAuth";
 
-import { useAuth } from '../../hooks/useAuth'
-import PageHeader from '../../components/common/PageHeader'
-import StatCard from '../../components/common/StatCard'
+import { useDashboard } from "../../hooks/useDashboard";
+
+import PageHeader from "../../components/common/PageHeader";
+
+import Button from "../../components/common/Button";
+
+import DashboardSkeleton from "./components/DashboardSkeleton";
+
+import DashboardOverview from "./components/DashboardOverview";
+
+import MovementTrendChart from "./components/MovementTrendChart";
+
+import CategoryDistributionChart from "./components/CategoryDistributionChart";
+
+import WarehouseDistributionChart from "./components/WarehouseDistributionChart";
+
+import StockAlertsTable from "./components/StockAlertsTable";
+
+import RecentMovements from "./components/RecentMovements";
+
+import { formatDashboardDateTime } from "../../utils/dashboard";
+
+const DashboardError = ({ message, onRetry, loading }) => {
+  return (
+    <div
+      role="alert"
+      className="
+        flex flex-wrap items-center
+        justify-between gap-4
+        rounded-xl
+        border border-red-200
+        bg-red-50 p-4
+      "
+    >
+      <div className="flex items-start gap-3">
+        <CircleAlert size={20} className="mt-0.5 shrink-0 text-red-600" />
+
+        <div>
+          <p className="text-sm font-semibold text-red-800">
+            Unable to load dashboard
+          </p>
+
+          <p className="mt-1 text-sm text-red-700">{message}</p>
+        </div>
+      </div>
+
+      <Button variant="secondary" onClick={onRetry} loading={loading}>
+        Retry
+      </Button>
+    </div>
+  );
+};
 
 const DashboardPage = () => {
-  const { user } = useAuth()
+  const { user } = useAuth();
 
-  const firstName = user?.fullName
-    ?.trim()
-    .split(/\s+/)[0]
+  const {
+    data,
+    days,
+    displayedDays,
+    loading,
+    initialLoading,
+    refreshing,
+    error,
+    changePeriod,
+    refresh,
+  } = useDashboard();
 
-  const stats = [
-    {
-      title: 'Total products',
-      value: '—',
-      description: 'Registered products',
-      icon: Package,
-      variant: 'emerald'
-    },
-    {
-      title: 'Inventory value',
-      value: '—',
-      description: 'Total stock valuation',
-      icon: DollarSign,
-      variant: 'blue'
-    },
-    {
-      title: 'Low stock',
-      value: '—',
-      description: 'Products requiring attention',
-      icon: TriangleAlert,
-      variant: 'amber'
-    },
-    {
-      title: 'Warehouses',
-      value: '—',
-      description: 'Active locations',
-      icon: Warehouse,
-      variant: 'violet'
-    }
-  ]
+  const firstName = user?.fullName?.trim().split(/\s+/)[0] || "there";
 
   return (
-    <div>
+    <div className="min-w-0 space-y-6">
+      {/* ============================================= */}
+      {/* PAGE HEADER */}
+      {/* ============================================= */}
 
       <PageHeader
-        title={`Welcome back, ${firstName || 'User'}`}
-        description="Here is an overview of your inventory."
-      />
+        title={`Welcome back, ${firstName}`}
+        description="Monitor your inventory and business performance."
+      >
+        <Button variant="secondary" onClick={refresh} disabled={loading}>
+          <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {refreshing ? "Refreshing..." : "Refresh"}
+        </Button>
+      </PageHeader>
 
-        {stats.map((stat) => (
-          <StatCard
-            key={stat.title}
-            {...stat}
+      {/* ============================================= */}
+      {/* LAST UPDATED */}
+      {/* ============================================= */}
+
+      {data?.generatedAt && (
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <Clock size={14} />
+
+          <span>Last updated: {formatDashboardDateTime(data.generatedAt)}</span>
+
+          {refreshing && (
+            <span className="text-emerald-600">· Updating data</span>
+          )}
+        </div>
+      )}
+
+      {/* ============================================= */}
+      {/* ERROR STATE */}
+      {/* ============================================= */}
+
+      {error && (
+        <DashboardError
+          message={
+            data ? `${error} Previously loaded data is being displayed.` : error
+          }
+          onRetry={refresh}
+          loading={loading}
+        />
+      )}
+
+      {/* ============================================= */}
+      {/* INITIAL LOADING */}
+      {/* ============================================= */}
+
+      {initialLoading && <DashboardSkeleton />}
+
+      {/* ============================================= */}
+      {/* DASHBOARD CONTENT */}
+      {/* ============================================= */}
+
+      {data && (
+        <div aria-busy={refreshing} className="space-y-6">
+          {/* OVERVIEW */}
+
+          <DashboardOverview summary={data.summary} />
+
+          {/* MOVEMENT ANALYTICS */}
+
+          {days !== displayedDays && (
+            <div
+              role="status"
+              className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-700"
+            >
+              {loading
+                ? `Loading the last ${days} days. Currently displaying ${displayedDays} days.`
+                : `The requested period could not be loaded. Currently displaying ${displayedDays} days.`}
+            </div>
+          )}
+
+          <MovementTrendChart
+            movements={data.movements}
+            days={days}
+            onPeriodChange={changePeriod}
+            loading={refreshing}
           />
-        ))}
 
-      </div>
+          {/* INVENTORY DISTRIBUTION */}
 
-      <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
+          <div className="grid min-w-0 gap-6 xl:grid-cols-2">
+            <CategoryDistributionChart categories={data.categories} />
 
-        {/* Stock movements */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
-
-          <h2 className="font-semibold text-slate-900">
-            Stock movements
-          </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Inventory entries and exits.
-          </p>
-
-          <div className="flex min-h-64 flex-col items-center justify-center text-center">
-
-            <div className="rounded-full bg-slate-100 p-4">
-              <ArrowLeftRight
-                size={28}
-                className="text-slate-400"
-              />
-            </div>
-
-            <p className="mt-4 text-sm font-medium text-slate-600">
-              Statistics not available yet
-            </p>
-
-            <p className="mt-1 text-xs text-slate-400">
-              Inventory analytics will be connected later.
-            </p>
-
+            <WarehouseDistributionChart warehouses={data.warehouses} />
           </div>
 
-        </section>
+          {/* OPERATIONAL ANALYTICS */}
 
-        {/* Low stock alerts */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="grid min-w-0 gap-6 xl:grid-cols-2">
+            <StockAlertsTable
+              alerts={data.stockAlerts}
+              totalAlerts={data.summary.stockAlerts}
+            />
 
-          <h2 className="font-semibold text-slate-900">
-            Low stock alerts
-          </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Products below minimum stock.
-          </p>
-
-          <div className="flex min-h-64 flex-col items-center justify-center text-center">
-
-            <div className="rounded-full bg-amber-50 p-4">
-              <TriangleAlert
-                size={28}
-                className="text-amber-500"
-              />
-            </div>
-
-            <p className="mt-4 text-sm font-medium text-slate-600">
-              Stock alerts unavailable
-            </p>
-
-            <p className="mt-1 text-xs text-slate-400">
-              Connect the inventory module to view alerts.
-            </p>
-
+            <RecentMovements movements={data.recentMovements} />
           </div>
 
-        </section>
+          {/* VALUATION NOTE */}
 
-      </div>
-
+          <footer className="border-t border-slate-200 pt-4">
+            <p className="text-xs leading-relaxed text-slate-500">
+              Inventory valuation is calculated using current product costs.
+              Potential sale value represents estimated retail value, not actual
+              sales revenue. Stock alerts include active products in active
+              warehouses only.
+            </p>
+          </footer>
+        </div>
+      )}
     </div>
-  )
-}
+  );
+};
 
-export default DashboardPage
+export default DashboardPage;

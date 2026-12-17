@@ -1,5 +1,6 @@
 
 import { createElement } from 'react'
+
 import {
   Routes,
   Route,
@@ -10,6 +11,11 @@ import LoginPage from '../pages/auth/LoginPage'
 import DashboardPage from '../pages/dashboard/DashboardPage'
 import CategoriesPage from '../pages/categories/CategoriesPage'
 import ProductsPage from '../pages/products/ProductsPage'
+import SuppliersPage from '../pages/suppliers/SuppliersPage'
+import WarehousesPage from '../pages/warehouses/WarehousesPage'
+import InventoryPage from '../pages/inventory/InventoryPage'
+import MovementsPage from '../pages/movements/MovementsPage'
+import UsersPage from '../pages/users/UsersPage'
 
 import ModulePage from '../pages/common/ModulePage'
 import ForbiddenPage from '../pages/common/ForbiddenPage'
@@ -20,11 +26,10 @@ import DashboardLayout from '../layouts/DashboardLayout'
 import ProtectedRoute from './ProtectedRoute'
 import PublicRoute from './PublicRoute'
 import RoleRoute from './RoleRoute'
-import { navigationItems } from '../config/navigation'
-import SuppliersPage from '../pages/suppliers/SuppliersPage'
-import WarehousesPage from '../pages/warehouses/WarehousesPage'
-import InventoryPage from '../pages/inventory/InventoryPage'
-import MovementsPage from '../pages/movements/MovementsPage'
+
+import {
+  navigationItems
+} from '../config/navigation'
 
 const modulePages = {
   '/categories': CategoriesPage,
@@ -32,43 +37,35 @@ const modulePages = {
   '/suppliers': SuppliersPage,
   '/warehouses': WarehousesPage,
   '/inventory': InventoryPage,
-  '/movements': MovementsPage
+  '/movements': MovementsPage,
+  '/users': UsersPage
 }
 
 const AppRoutes = () => {
   return (
     <Routes>
-
-      {/* Root redirect */}
       <Route
         path="/"
         element={<Navigate to="/dashboard" replace />}
       />
 
-      {/* Public routes */}
       <Route element={<PublicRoute />}>
-
         <Route
           path="/login"
           element={<LoginPage />}
         />
-
       </Route>
 
-      {/* Authenticated routes */}
       <Route element={<ProtectedRoute />}>
-
         <Route element={<DashboardLayout />}>
-
           <Route
             path="/dashboard"
             element={<DashboardPage />}
           />
 
-          {/* Module routes */}
           {navigationItems
-            .filter((item) => item.path !== '/dashboard')
-            .map((item) => (
+            .filter(item => item.path !== '/dashboard')
+            .map(item => (
               <Route
                 key={item.path}
                 element={
@@ -77,18 +74,19 @@ const AppRoutes = () => {
                   />
                 }
               >
-
                 <Route
                   path={item.path}
                   element={
                     modulePages[item.path]
-                      ? createElement(modulePages[item.path])
+                      ? createElement(
+                          modulePages[item.path]
+                        )
                       : <ModulePage title={item.name} />
                   }
                 />
-
               </Route>
-            ))}
+            ))
+          }
 
           <Route
             path="/403"
@@ -99,11 +97,8 @@ const AppRoutes = () => {
             path="*"
             element={<NotFoundPage />}
           />
-
         </Route>
-
       </Route>
-
     </Routes>
   )
 }
